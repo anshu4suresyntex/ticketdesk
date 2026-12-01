@@ -1,0 +1,22 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find project folder
+        id: p
+        run: echo "dir=$(dirname "$(find . -name settings.gradle | head -1)")" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: 8.4 }
+      - run: gradle assembleDebug --no-daemon
+        working-directory: ${{ steps.p.outputs.dir }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TicketDesk-apk
+          path: ${{ steps.p.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
